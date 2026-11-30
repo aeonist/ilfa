@@ -4,6 +4,8 @@ import pandas as pd
 import streamlit as st
 
 data_dir = Path(__file__).parent / "data"
+if not (data_dir / "patients_segments.csv").exists():
+    data_dir = Path(__file__).parent / "demo_data"
 clean_dir = data_dir / "cleaned_data_bundle"
 
 patients = pd.read_csv(clean_dir / "patients.csv")
