@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
@@ -97,11 +98,28 @@ elif segment == "2. Лечение брошено":
         "Поможем связаться с вашим врачом."
     )
 
+
 if message:
     st.subheader("Черновик сообщения")
     st.write(reason)
 
+    drafts = segment_patients[["patient_id", "first_name"]].copy()
+    drafts["Текст"] = (
+        "Здравствуйте, " + drafts["first_name"] + "! Это клиника «Ильфа». " + message
+    )
+
     if st.button("Сформировать черновик"):
-        first_name = patient["first_name"]
-        text = f"Здравствуйте, {first_name}! Это клиника «Ильфа». {message}"
-        st.text_area("Текст сообщения", value=text, height=150)
+        patient_draft = drafts[drafts["patient_id"] == patient_id]
+        st.text_area("Текст сообщения", value=patient_draft["Текст"].iloc[0], height=150)
+
+    excel_table = drafts[["patient_id", "Текст"]].rename(columns={"patient_id": "Пациент"})
+    excel_table.insert(1, "Сегмент", segment)
+
+    excel = BytesIO()
+    excel_table.to_excel(excel, index=False, engine="openpyxl")
+    st.download_button(
+        "Скачать Excel",
+        data=excel.getvalue(),
+        file_name="черновики.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
