@@ -109,6 +109,12 @@ elif segment == "2. Лечение брошено":
         "Поможем связаться с вашим врачом."
     )
 
+elif segment == "6. Только гигиена":
+    reason = "Пациент приходил на профессиональную гигиену."
+    message = (
+        "Если хотите заодно проверить, всё ли в порядке с зубами, "
+        "напишите нам. Подберём удобное время для осмотра."
+    )
 
 if message:
     st.subheader("Черновик сообщения")
@@ -168,7 +174,9 @@ if message:
         st.caption(f"Источник: {saved_draft[2]}")
         st.text_area("Текст сообщения", value=saved_draft[1], height=150)
 
-    excel_table = drafts[["patient_id", "Текст"]].rename(columns={"patient_id": "Пациент"})
+    excel_table = drafts[["patient_id", "Текст"]].rename(
+        columns={"patient_id": "Пациент"}
+    )
     excel_table.insert(1, "Сегмент", segment)
 
     excel = BytesIO()
