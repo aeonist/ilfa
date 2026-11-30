@@ -1,8 +1,19 @@
+import os
 from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
+from groq import APIError, Groq
+
+load_dotenv(Path(__file__).parent / ".env")
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key:
+    try:
+        api_key = st.secrets.get("GROQ_API_KEY")
+    except FileNotFoundError:
+        api_key = None
 
 data_dir = Path(__file__).parent / "data"
 if not (data_dir / "patients_segments.csv").exists():
@@ -108,9 +119,54 @@ if message:
         "Здравствуйте, " + drafts["first_name"] + "! Это клиника «Ильфа». " + message
     )
 
+    mode = "Шаблон"
+    if api_key:
+        mode = st.radio("Режим черновика", ["Groq", "Шаблон"], horizontal=True)
+
+    draft_key = (patient_id, segment, mode)
     if st.button("Сформировать черновик"):
         patient_draft = drafts[drafts["patient_id"] == patient_id]
-        st.text_area("Текст сообщения", value=patient_draft["Текст"].iloc[0], height=150)
+        text = patient_draft["Текст"].iloc[0]
+        source = "Шаблон"
+
+        if mode == "Groq":
+            try:
+                with st.spinner("Готовим черновик…"):
+                    with Groq(api_key=api_key, timeout=10.0, max_retries=0) as client:
+                        result = client.chat.completions.create(
+                            model="openai/gpt-oss-120b",
+                            messages=[
+                                {
+                                    "role": "system",
+                                    "content": (
+                                        "Переформулируй шаблон сообщения стоматологической клиники "
+                                        "простым, доброжелательным русским языком. "
+                                        "Используй только смысл исходного шаблона. "
+                                        "Верни только основной текст сообщения, без приветствия "
+                                        "и подписи, до трёх коротких предложений."
+                                    ),
+                                },
+                                {"role": "user", "content": message},
+                            ],
+                            reasoning_effort="low",
+                            max_completion_tokens=512,
+                        )
+
+                if result.choices:
+                    ai_text = (result.choices[0].message.content or "").strip()
+                    if ai_text:
+                        first_name = patient["first_name"]
+                        text = f"Здравствуйте, {first_name}! Это клиника «Ильфа». {ai_text}"
+                        source = "Groq"
+            except APIError:
+                source = "Шаблон (Groq недоступен)"
+
+        st.session_state["message_draft"] = (draft_key, text, source)
+
+    saved_draft = st.session_state.get("message_draft")
+    if saved_draft and saved_draft[0] == draft_key:
+        st.caption(f"Источник: {saved_draft[2]}")
+        st.text_area("Текст сообщения", value=saved_draft[1], height=150)
 
     excel_table = drafts[["patient_id", "Текст"]].rename(columns={"patient_id": "Пациент"})
     excel_table.insert(1, "Сегмент", segment)

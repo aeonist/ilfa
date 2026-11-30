@@ -2,3 +2,5 @@ pandas
 streamlit
 xlrd
 openpyxl
+groq
+python-dotenv
