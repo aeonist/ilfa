@@ -7,7 +7,11 @@ import streamlit as st
 from dotenv import load_dotenv
 from groq import APIError, Groq
 
-load_dotenv(Path(__file__).parent / ".env")
+project_dir = Path(__file__).parent
+st.set_page_config(page_title="Ильфа — демо", layout="wide")
+st.html(project_dir / "styles.css")
+
+load_dotenv(project_dir / ".env")
 api_key = os.getenv("GROQ_API_KEY")
 if not api_key:
     try:
@@ -15,9 +19,10 @@ if not api_key:
     except FileNotFoundError:
         api_key = None
 
-data_dir = Path(__file__).parent / "data"
+data_dir = project_dir / "data"
 if not (data_dir / "patients_segments.csv").exists():
-    data_dir = Path(__file__).parent / "demo_data"
+    data_dir = project_dir / "demo_data"
+demo = data_dir.name == "demo_data"
 clean_dir = data_dir / "cleaned_data_bundle"
 
 patients = pd.read_csv(clean_dir / "patients.csv")
@@ -31,64 +36,99 @@ patients = patients.merge(
     validate="one_to_one",
 )
 
-page = st.sidebar.radio("Раздел", ["Пациенты", "Аналитика"])
+with st.container(key="app-nav", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+    st.html('<div class="ilfa-brand"><span aria-hidden="true"></span>Ильфа</div>', width="content")
+    page = st.radio("Раздел", ["Пациенты", "Аналитика"], horizontal=True, label_visibility="collapsed", width="content")
 
 if page == "Аналитика":
     st.title("Аналитика")
+    if demo:
+        st.caption("Учебные данные для демонстрации интерфейса.")
 
     revenue = patients["revenue_clinic"].sum()
     revenue_text = f"{revenue / 1_000_000:.2f}".replace(".", ",")
 
-    st.metric("Пациентов в архиве", len(patients))
-    st.metric("Выручка за 12 месяцев", f"{revenue_text} млн ₽")
+    with st.container(key="analysis-metrics", horizontal=True, gap="large"):
+        st.metric("Пациентов" if demo else "Пациентов в архиве", len(patients), width="content")
+        st.metric("Выручка за 12 месяцев", f"{revenue_text} млн ₽", width="content")
 
-    st.subheader("Сегменты")
     summary = patients.groupby("segment")["revenue_clinic"].agg(
         ["count", "sum", "median"]
     )
     summary.columns = ["Пациентов", "Выручка, ₽", "Медианный LTV, ₽"]
-    st.dataframe(summary.round(2))
-
-    st.subheader("Выручка по месяцам")
     months = visits["visit_date"].dt.strftime("%Y-%m")
     monthly_revenue = visits.groupby(months)["visit_revenue_clinic"].sum()
-    st.line_chart(monthly_revenue)
-
-    st.subheader("Топ-10 услуг по выручке")
     service_rows = services[services["is_money_flow"] == 0]
     service_revenue = service_rows.groupby("service_name")["amount"].sum()
     top_services = service_revenue.nlargest(10).round(2)
-    st.dataframe(top_services.rename("Выручка, ₽"))
+
+    with st.container(key="analysis-layout"):
+        trend_col, segments_col = st.columns([1.1, 1], gap="medium")
+        with trend_col.container(border=True, key="trend"):
+            st.subheader("Выручка по месяцам")
+            st.line_chart(monthly_revenue.rename("Выручка"), x_label="Месяц", y_label="₽", color="#c9ef99", height=240)
+
+        with segments_col.container(border=True, key="segment-table"):
+            st.subheader("Сегменты")
+            summary.index = summary.index.str.split(". ", n=1, regex=False).str[-1]
+            summary.index.name = "Сегмент"
+            st.dataframe(summary.round(2), height=240)
+
+    with st.container(border=True, key="services-ranking"):
+        st.subheader("Топ-10 услуг по выручке")
+        st.dataframe(top_services.rename("Выручка, ₽").rename_axis("Услуга"))
 
     st.stop()
 
 st.title("Пациенты")
+if demo:
+    st.caption("Демо на вымышленных данных")
 
 segment_options = sorted(patients["segment"].unique())
-default_segment = segment_options.index("5. Разовые, не вернулись")
-segment = st.selectbox("Сегмент", segment_options, index=default_segment)
+preferred_segment = "6. Только гигиена" if demo else "5. Разовые, не вернулись"
+default_segment = segment_options.index(preferred_segment) if preferred_segment in segment_options else 0
+with st.container(key="patient-filters"):
+    segment_col, patient_col = st.columns(2, gap="medium")
+    segment = segment_col.selectbox(
+        "Сегмент", segment_options, index=default_segment,
+        format_func=lambda label: label.split(". ", 1)[-1],
+    )
 
-segment_patients = patients[patients["segment"] == segment]
-st.metric("Пациентов в сегменте", len(segment_patients))
-
-patient_options = sorted(segment_patients["patient_id"])
-patient_id = st.selectbox("Пациент", patient_options)
+    segment_patients = patients[patients["segment"] == segment]
+    segment_col.caption(f"Пациентов в сегменте — {len(segment_patients)}")
+    patient_options = sorted(segment_patients["patient_id"])
+    patient_id = patient_col.selectbox("Пациент", patient_options)
 patient = segment_patients[segment_patients["patient_id"] == patient_id].iloc[0]
 
 days = int(patient["days_since_last_visit"])
 paid_visits = int(patient["paid_visits"])
 
-st.metric("Дней с последнего визита", days)
-st.metric("Оплаченных визитов", paid_visits)
+patient_visits = visits[visits["patient_id"] == patient_id].sort_values("visit_date", ascending=False)
+patient_services = services[services["patient_id"] == patient_id].sort_values("visit_date", ascending=False)
 
-patient_visits = visits[visits["patient_id"] == patient_id]
-patient_services = services[services["patient_id"] == patient_id]
+with st.container(key="patient-workspace"):
+    history_col, message_col = st.columns([1.12, 1], gap="medium")
 
-st.subheader("Визиты")
-st.dataframe(patient_visits[["visit_date", "n_lines"]])
+    with history_col.container(border=True, key="history-panel"):
+        st.subheader("История пациента")
+        with st.container(horizontal=True, gap="small"):
+            st.metric("Последний визит", f"{days} дн. назад", width="content")
+            st.metric("Оплаченных визитов", paid_visits, width="content")
+        date_column = st.column_config.DateColumn("Дата", format="DD.MM.YYYY")
+        st.markdown("**Услуги**")
+        st.dataframe(
+            patient_services[["visit_date", "service_name", "doctor"]],
+            hide_index=True,
+            column_config={"visit_date": date_column, "service_name": "Услуга", "doctor": "Врач"},
+        )
+        st.markdown("**Визиты**")
+        st.dataframe(
+            patient_visits[["visit_date", "n_lines"]],
+            hide_index=True,
+            column_config={"visit_date": date_column, "n_lines": "Услуг"},
+        )
 
-st.subheader("Услуги")
-st.dataframe(patient_services[["visit_date", "service_name", "doctor"]])
+    draft_panel = message_col.container(border=True, key="draft-panel")
 
 message = ""
 
@@ -116,9 +156,12 @@ elif segment == "6. Только гигиена":
         "напишите нам. Подберём удобное время для осмотра."
     )
 
+draft_panel.subheader("Черновик сообщения")
+
 if message:
-    st.subheader("Черновик сообщения")
-    st.write(reason)
+    with draft_panel.container(key="contact-reason"):
+        st.markdown("**Повод связаться**")
+        st.write(reason)
 
     drafts = segment_patients[["patient_id", "first_name"]].copy()
     drafts["Текст"] = (
@@ -127,17 +170,17 @@ if message:
 
     mode = "Шаблон"
     if api_key:
-        mode = st.radio("Режим черновика", ["Groq", "Шаблон"], horizontal=True)
+        mode = draft_panel.radio("Режим черновика", ["Groq", "Шаблон"], horizontal=True)
 
     draft_key = (patient_id, segment, mode)
-    if st.button("Сформировать черновик"):
+    if draft_panel.button("Сформировать черновик", type="primary"):
         patient_draft = drafts[drafts["patient_id"] == patient_id]
         text = patient_draft["Текст"].iloc[0]
         source = "Шаблон"
 
         if mode == "Groq":
             try:
-                with st.spinner("Готовим черновик…"):
+                with draft_panel, st.spinner("Готовим черновик…"):
                     with Groq(api_key=api_key, timeout=10.0, max_retries=0) as client:
                         result = client.chat.completions.create(
                             model="openai/gpt-oss-120b",
@@ -171,8 +214,8 @@ if message:
 
     saved_draft = st.session_state.get("message_draft")
     if saved_draft and saved_draft[0] == draft_key:
-        st.caption(f"Источник: {saved_draft[2]}")
-        st.text_area("Текст сообщения", value=saved_draft[1], height=150)
+        draft_panel.caption(f"Источник: {saved_draft[2]}")
+        draft_panel.text_area("Текст сообщения", value=saved_draft[1], height=135)
 
     excel_table = drafts[["patient_id", "Текст"]].rename(
         columns={"patient_id": "Пациент"}
@@ -181,9 +224,11 @@ if message:
 
     excel = BytesIO()
     excel_table.to_excel(excel, index=False, engine="openpyxl")
-    st.download_button(
+    draft_panel.download_button(
         "Скачать Excel",
         data=excel.getvalue(),
         file_name="черновики.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
+else:
+    draft_panel.write("Для этого сегмента пока нет шаблона сообщения.")

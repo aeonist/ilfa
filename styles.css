@@ -1,0 +1,124 @@
+.stMain .block-container {
+    max-width: 76rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+}
+
+.st-key-app-nav {
+    border-bottom: 1px solid #365054;
+    padding-bottom: 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.ilfa-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+}
+
+.ilfa-brand span {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border: 1px solid #7c9b89;
+    border-radius: 50%;
+}
+
+.ilfa-brand span::before,
+.ilfa-brand span::after {
+    content: "";
+    grid-area: 1 / 1;
+    background: #c9ef99;
+}
+
+.ilfa-brand span::before {
+    width: 62%;
+    height: 1px;
+}
+
+.ilfa-brand span::after {
+    width: 0.36rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.stMain h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3.1rem;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    padding-top: 0.3rem;
+    padding-bottom: 0.15rem;
+}
+
+.stMain h3 {
+    font-size: 1.35rem;
+    letter-spacing: -0.025em;
+}
+
+.st-key-patient-filters {
+    margin: 0.3rem 0 0.45rem;
+}
+
+.st-key-history-panel,
+.st-key-draft-panel,
+.st-key-trend,
+.st-key-segment-table,
+.st-key-services-ranking {
+    background: #172d31;
+    padding: 1.2rem;
+    border: 1px solid #365054;
+    border-radius: 0.9rem;
+}
+
+.st-key-draft-panel {
+    background: #1b3234;
+}
+
+.st-key-contact-reason [data-testid="stMarkdownContainer"] p {
+    margin-bottom: 0;
+}
+
+.st-key-contact-reason [data-testid="stMarkdownContainer"] strong {
+    color: #c9ef99;
+}
+
+.stMain [data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-draft-panel button[kind="primary"] {
+    color: #10282a;
+    font-weight: 700;
+}
+
+.st-key-draft-panel textarea {
+    background: #f2f1e7;
+    color: #10282a;
+}
+
+@media (max-width: 48rem) {
+    .stMain .block-container {
+        padding: 2.8rem 1rem 2rem;
+    }
+
+    .stMain h1 {
+        font-size: 2.4rem;
+    }
+
+    .st-key-history-panel [data-testid="stMetricValue"] {
+        font-size: 1.6rem;
+    }
+
+    .st-key-patient-workspace > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    .st-key-analysis-layout > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+}
