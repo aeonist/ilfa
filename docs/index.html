@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f23">
+  <meta name="description" content="Ильфа помогает администратору стоматологии найти повод связаться с пациентом по истории визитов.">
+  <title>Ильфа — Повод вернуться</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="pilot.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>Ильфа</a>
+      <nav aria-label="Навигация по сайту">
+        <a class="nav-link" href="#scenario">Как это работает</a>
+        <a class="nav-link" href="#analytics">Аналитика</a>
+        <a class="button outline" href="https://tj6ms6iyjkab3b88ffkej9.streamlit.app/" target="_blank" rel="noopener">Открыть демо</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Повод<br><em>вернуться.</em></h1>
+        <p>История визитов подсказывает администратору стоматологии, кому и с каким предложением написать.</p>
+        <div class="actions">
+          <a class="button primary" href="https://tj6ms6iyjkab3b88ffkej9.streamlit.app/" target="_blank" rel="noopener">Попробовать демо</a>
+          <a class="text-link" href="#recording">Смотреть запись</a>
+        </div>
+      </div>
+      <div class="patient" id="scenario">
+        <div class="patient-heading">
+          <h2>Елена Учебная</h2>
+          <span class="badge">Учебный пример</span>
+        </div>
+        <ol class="timeline">
+          <li>
+            <time class="step-label" datetime="2026-09-10">10 сентября 2026</time>
+            <p>Профессиональная гигиена</p>
+          </li>
+          <li>
+            <span class="step-label">Повод связаться</span>
+            <p>Предложить контрольный осмотр</p>
+          </li>
+          <li class="message-step">
+            <div class="message">
+              <span class="step-label">Черновик сообщения</span>
+              <p>Здравствуйте, Елена! Если хотите записаться на осмотр, поможем подобрать удобное время.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="paper">
+      <section class="archive wrap" aria-labelledby="archive-title">
+        <div class="archive-heading">
+          <h2 id="archive-title">Архив клиники</h2>
+          <p>Октябрь 2025 — сентябрь 2026</p>
+        </div>
+        <dl class="archive-counts">
+          <div><dt>Визитов</dt><dd>8 652</dd></div>
+          <div><dt>Пациентов</dt><dd>1 918</dd></div>
+          <div><dt>Сегментов</dt><dd>9</dd></div>
+        </dl>
+      </section>
+
+      <section class="analysis wrap" id="analytics" aria-labelledby="analysis-title">
+        <div class="section-intro">
+          <h2 id="analysis-title">С кого начать</h2>
+          <p>Для первого пилота выбрали пациентов, которые пришли один раз и больше не вернулись.</p>
+        </div>
+        <div class="analysis-data">
+          <figure class="chart">
+            <figcaption>Пациенты по трём сегментам архива</figcaption>
+            <ul>
+              <li class="bar" style="--bar-width:100%">
+                <div><span>Разовые, не вернулись</span><strong>472</strong></div>
+                <span class="bar-track" aria-hidden="true"></span>
+              </li>
+              <li class="bar" style="--bar-width:75.64%">
+                <div><span>Лечение брошено</span><strong>357</strong></div>
+                <span class="bar-track" aria-hidden="true"></span>
+              </li>
+              <li class="bar" style="--bar-width:35.38%">
+                <div><span>VIP</span><strong>167</strong></div>
+                <span class="bar-track" aria-hidden="true"></span>
+              </li>
+            </ul>
+          </figure>
+          <aside class="vip">
+            <p class="vip-value">48,4%</p>
+            <p>выручки архива принёс VIP-сегмент. Это 8,7% пациентов.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="pilot wrap" aria-labelledby="pilot-title">
+        <div class="section-intro">
+          <h2 id="pilot-title">Что может дать пилот</h2>
+          <p>Начинаем с разовых пациентов и сравниваем повторные визиты с контрольной группой.</p>
+        </div>
+        <div class="pilot-scenario">
+          <fieldset>
+            <legend>Доля дополнительных возвратов</legend>
+            <div class="rates">
+              <label><input type="radio" name="return-rate" value="5"><span>5%</span></label>
+              <label><input type="radio" name="return-rate" value="10" checked><span>10%</span></label>
+              <label><input type="radio" name="return-rate" value="15"><span>15%</span></label>
+            </div>
+          </fieldset>
+          <p class="pilot-value"><output id="pilot-revenue" aria-live="polite">241 тыс. ₽</output></p>
+          <p class="pilot-label">Дополнительная выручка до затрат</p>
+          <p class="pilot-assumption">472 пациента × доля дополнительных возвратов × 5 100 ₽. За ориентир для чека взяли историческую медиану LTV. Результат покажет пилот.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="recording wrap" id="recording" aria-labelledby="recording-title">
+      <div>
+        <h2 id="recording-title">Демо в записи</h2>
+        <p>Выбор сегмента, карточка пациента и черновик сообщения на учебных данных.</p>
+        <a class="text-link" href="assets/ilfa-demo.mp4" download>Скачать видео</a>
+      </div>
+      <video controls playsinline preload="metadata" poster="assets/ilfa-video-poster.jpg" aria-label="Запись работы приложения Ильфа">
+        <source src="assets/ilfa-demo.mp4" type="video/mp4">
+        <a href="assets/ilfa-demo.mp4">Открыть запись демо</a>
+      </video>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>Ильфа</a>
+    <a class="text-link" href="https://github.com/aeonist/ilfa" target="_blank" rel="noopener">Код прототипа на GitHub</a>
+  </footer>
+</body>
+</html>
